@@ -175,6 +175,49 @@ def verify(manifest, sample):
     return bad == 0 and live.get("catalogVersion") == manifest.get("catalogVersion")
 
 
+# ADR 356 S2 part 2 — the catalog's index and manifest are signed (version 2: a sequence above every earlier publish of
+# each, so an app refuses a stale edge's older, validly signed copy) with the engine's signer, and each .sig goes up
+# BEFORE its file. Once a file is signed on the CDN, publishing a new body without a key is refused (the old .sig beside
+# it would make every app refuse the new file). The signer: motionmix/skia/modules/motionmix/tools/mx-scripts/lib/
+# trust_sign.py in the workspace beside this repository.
+SIG = ".sig"
+
+
+def trust_signer():
+    import importlib.util
+    lib = ROOT.parent / "motionmix/skia/modules/motionmix/tools/mx-scripts/lib/trust_sign.py"
+    if not lib.is_file():
+        raise SystemExit(f"no signer at {lib} (the workspace beside motionmix-fonts)")
+    spec = importlib.util.spec_from_file_location("trust_sign", lib)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def served_signature(key):
+    """The .sig the CDN serves beside [key]; None when there is none (a 404)."""
+    import urllib.error
+    try:
+        status, body, _ = get(f"{CDN}/{key}{SIG}?mx-publish={time.time_ns()}")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    return body.decode(errors="replace") if status == 200 and body else None
+
+
+def sign_catalog_file(ts, ossl, local, key, sign_key, sign_keychain):
+    """Signs [local] at a sequence above the CDN's .sig for [key] and the one beside it; its .sig path."""
+    served = ts.sequence_of(served_signature(key) or "")
+    sig_path = local.with_name(local.name + SIG)
+    beside = ts.sequence_of(sig_path.read_text()) if sig_path.is_file() else None
+    known = [q for q in (served, beside) if q is not None]
+    sequence = ts.next_sequence(max(known) if known else None, int(time.time()))
+    ts.sign(ossl, [str(local)], ts.load_key(ossl, sign_key, sign_keychain), sequence=sequence)
+    print(f"  signed {key} at sequence {sequence}")
+    return sig_path
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", required=True)
@@ -186,6 +229,9 @@ def main():
     ap.add_argument("--concurrency", type=int, default=6)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--verify", type=int, default=25, help="families to spot-check on the CDN (0 = skip)")
+    ap.add_argument("--sign-key", help="sign index.json and manifest.json with this Ed25519 key (outside every repo: "
+                    "~/.motionmix/keys/motionmix-trust-production.pem)")
+    ap.add_argument("--sign-keychain", help="... with this macOS keychain item instead")
     args = ap.parse_args()
 
     build = pathlib.Path(args.build)
@@ -212,9 +258,25 @@ def main():
         if groups.get(ext):
             bulk_put(groups[ext], TYPES[ext], IMMUTABLE, args.chunk, args.concurrency, args.dry_run)
 
-    if manifest.get("index") and idx_local.exists():
-        put_one(f"{PREFIX}/index.json", idx_local, TYPES["json"], SHORT, args.dry_run)
-    put_one(f"{PREFIX}/manifest.json", manifest_path, TYPES["json"], SHORT, args.dry_run)
+    heads = ([(f"{PREFIX}/index.json", idx_local)] if manifest.get("index") and idx_local.exists() else []) + \
+        [(f"{PREFIX}/manifest.json", manifest_path)]
+    signing = bool(args.sign_key or args.sign_keychain)
+    if not signing:
+        signed = [key for key, _ in heads if served_signature(key)]
+        if signed:
+            raise SystemExit(f"{', '.join(signed)} signed on the CDN: publish with --sign-key (a new body under the old "
+                             "signature is refused by every app)")
+        print("  unsigned (no --sign-key): a store build refuses this catalog")
+    ts = trust_signer() if signing else None
+    ossl = ts.find_openssl() if ts else None
+    for key, local in heads:
+        if signing:
+            if args.dry_run:
+                print(f"  would sign {key} and upload {key}{SIG}")
+            else:
+                sig_path = sign_catalog_file(ts, ossl, local, key, args.sign_key, args.sign_keychain)
+                put_one(f"{key}{SIG}", sig_path, TYPES["txt"], SHORT, args.dry_run)
+        put_one(key, local, TYPES["json"], SHORT, args.dry_run)
 
     if not args.dry_run:
         time.sleep(2)
