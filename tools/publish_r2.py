@@ -301,9 +301,10 @@ def main():
     signing = bool(args.sign_key or args.sign_keychain)
     if not signing:
         signed = [key for key, _ in heads if served_signature(key)]
-        if signed:
-            raise SystemExit(f"{', '.join(signed)} signed on the CDN: publish with --sign-key (a new body under the old "
-                             "signature is refused by every app)")
+        local_sigs = [str(local) + SIG for _, local in heads if pathlib.Path(str(local) + SIG).exists()]
+        if signed or local_sigs:
+            raise SystemExit(f"{', '.join(signed or local_sigs)} already signed: publish with --sign-key "
+                             "(a new body under an old signature is refused by every app)")
         print("  unsigned (no --sign-key): a store build refuses this catalog")
     ts = trust_signer() if signing else None
     ossl = ts.find_openssl() if ts else None

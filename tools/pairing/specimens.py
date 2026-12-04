@@ -37,11 +37,17 @@ class Fonts:
 
     def path(self, slug, style):
         st = self.styles[(slug, style)]
-        dst = self.cache / (st["sha256"] + ".ttf")
+        sha = st["sha256"]
+        if not sha or not all(c in "0123456789abcdef" for c in sha) or len(sha) != 64:
+            raise RuntimeError("invalid sha256 in manifest for %s %s" % (slug, style))
+        dst = self.cache / (sha + ".ttf")
+        if dst.exists():
+            if hashlib.sha256(dst.read_bytes()).hexdigest() != sha:
+                dst.unlink(missing_ok=True)
         if not dst.exists():
             req = urllib.request.Request(BASE + st["file"], headers={"User-Agent": UA})
             data = urllib.request.urlopen(req, timeout=60).read()
-            if hashlib.sha256(data).hexdigest() != st["sha256"]:
+            if hashlib.sha256(data).hexdigest() != sha:
                 raise RuntimeError("sha256 mismatch for %s %s" % (slug, style))
             dst.write_bytes(data)
         return str(dst)

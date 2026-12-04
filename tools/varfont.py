@@ -32,6 +32,8 @@ def repo_files(rec, variable):
     out = []
     for f in rec["meta"].get("fonts", []):
         fn = gfmeta.first(f, "filename", "")
+        if not fn or "/" in fn or "\\" in fn or ".." in fn:
+            continue
         if fn.lower().endswith(".ttf") and ("[" in fn) == variable:
             out.append((int(gfmeta.first(f, "weight", 400)), gfmeta.first(f, "style", "normal") == "italic",
                         f"{rec['dir']}/{fn}"))

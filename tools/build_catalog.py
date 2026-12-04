@@ -184,7 +184,7 @@ def repo_static_files(rec):
     out = {}
     for f in rec["meta"].get("fonts", []):
         fn = gfmeta.first(f, "filename", "")
-        if not fn or "[" in fn or not fn.lower().endswith(".ttf"):
+        if not fn or "/" in fn or "\\" in fn or ".." in fn or "[" in fn or not fn.lower().endswith(".ttf"):
             continue
         key = (int(gfmeta.first(f, "weight", 400)), gfmeta.first(f, "style", "normal") == "italic")
         out.setdefault(key, f"{rec['dir']}/{fn}")
