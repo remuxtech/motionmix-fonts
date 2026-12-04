@@ -34,6 +34,7 @@ import json
 import os
 import pathlib
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -51,7 +52,23 @@ UA = "mx-library"   # the zone's Browser Integrity Check refuses library-default
 IMMUTABLE = "public, max-age=31536000, immutable"
 SHORT = "public, max-age=300"
 TYPES = {"ttf": "font/ttf", "txt": "text/plain; charset=utf-8", "json": "application/json; charset=utf-8"}
-WRANGLER = ["npx", "-y", "wrangler@4"]
+
+
+def resolve_wrangler():
+    """Return a locally pinned wrangler binary (never `npx -y wrangler@4` floating fetch)."""
+    override = os.environ.get("MX_WRANGLER_BIN")
+    if override and pathlib.Path(override).is_file():
+        return [override]
+    pinned = ROOT.parent / "motionmix-server/node_modules/.bin/wrangler"
+    if pinned.is_file():
+        return [str(pinned)]
+    on_path = shutil.which("wrangler")
+    if on_path:
+        return [on_path]
+    raise SystemExit(
+        f"wrangler not found at {pinned} or on PATH; install lockfile deps in motionmix-server (`npm ci`) "
+        "or set MX_WRANGLER_BIN (refusing unpinned `npx -y wrangler@4`)"
+    )
 
 
 def env():
@@ -85,8 +102,9 @@ def previous_manifest(path):
 
 
 def run_wrangler(args, attempts=10):
+    wrangler = resolve_wrangler()
     for attempt in range(1, attempts + 1):
-        proc = subprocess.run(WRANGLER + args, env=env(), capture_output=True, text=True)
+        proc = subprocess.run(wrangler + args, env=env(), capture_output=True, text=True)
         tail = (proc.stdout + proc.stderr).strip().splitlines()[-3:]
         if proc.returncode == 0:
             return tail
@@ -122,7 +140,7 @@ def put_one(key, path, content_type, cache_control, dry_run):
 def get(url):
     req = urllib.request.Request(url, method="GET", headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return r.status, r.read(), dict(r.headers)
+        return r.status, r.read(), {k.lower(): v for k, v in r.headers.items()}
 
 
 def verify_objects(rels):
@@ -132,7 +150,7 @@ def verify_objects(rels):
         try:
             status, body, headers = get(f"{CDN}/{PREFIX}/{rel}")
             ok = status == 200 and rel.rsplit("/", 1)[-1].split(".")[0] == hashlib.sha256(body).hexdigest() \
-                and "immutable" in (headers.get("Cache-Control") or "")
+                and "immutable" in (headers.get("cache-control") or "")
         except Exception as e:  # noqa: BLE001
             ok, status = False, str(e)
         if not ok:
@@ -170,9 +188,29 @@ def verify(manifest, sample):
     status, body, headers = get(f"{CDN}/{PREFIX}/manifest.json")
     live = json.loads(body)
     print(f"  live manifest: {live.get('catalogVersion')} · {len(live.get('families', []))} families · "
-          f"cache-control '{headers.get('Cache-Control')}'")
+          f"cache-control '{headers.get('cache-control')}'")
     print(f"verify: {len(picks)} families sampled, {bad} bad")
     return bad == 0 and live.get("catalogVersion") == manifest.get("catalogVersion")
+
+
+def verify_signed_heads(heads):
+    """Confirm each uploaded head and its .sig read back byte-identical from the CDN."""
+    bad = 0
+    nonce = time.time_ns()
+    for key, local in heads:
+        sig_path = local.with_name(local.name + SIG)
+        for suffix, expected_path in ((SIG, sig_path), ("", local)):
+            if not expected_path.is_file():
+                continue
+            try:
+                status, body, _ = get(f"{CDN}/{key}{suffix}?mx-verify={nonce}")
+                ok = status == 200 and hashlib.sha256(body).hexdigest() == hashlib.sha256(expected_path.read_bytes()).hexdigest()
+            except Exception as e:  # noqa: BLE001
+                ok, status = False, str(e)
+            if not ok:
+                bad += 1
+                print(f"  ✗ {key}{suffix}: read-back mismatch ({status})")
+    return bad == 0
 
 
 # ADR 356 S2 part 2 — the catalog's index and manifest are signed (version 2: a sequence above every earlier publish of
@@ -281,6 +319,8 @@ def main():
     if not args.dry_run:
         time.sleep(2)
         ok = verify_objects(todo)
+        if signing:
+            ok = verify_signed_heads(heads) and ok
         if args.verify:
             ok = verify(manifest, args.verify) and ok
         if not ok:

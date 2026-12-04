@@ -107,7 +107,11 @@ def fetch_cached(build, url):
         cache = json.loads(index.read_text()) if index.exists() else {}
     digest = cache.get(url)
     if digest and (build / "files" / f"{digest}.ttf").exists():
-        return (build / "files" / f"{digest}.ttf").read_bytes()
+        cached = (build / "files" / f"{digest}.ttf").read_bytes()
+        if sha256(cached) == digest:
+            return cached
+        # Corrupted cache entry — re-fetch instead of trusting tampered bytes.
+        print(f"  ! cached font digest mismatch for {digest}, re-fetching")
     data = fetch(url)
     digest, _ = put(build, "files", data, "ttf")
     with _CACHE_LOCK:
