@@ -4,7 +4,7 @@ The MotionMix hosted font catalog (ADR 125). Two rungs are live:
 
 | Rung | Base URL | Catalog | Status |
 |---|---|---|---|
-| **R2 — own bucket** | `https://library.motionmix.app/fonts` | `r2/manifest.json`: 1,133 families (33 of them variable, `minEngine: 2`), 2,709 styles from 2,624 files, 1.12 GB + `r2/index.json` (pair-scorer index + seed pairs) | current — new apps read it |
+| **R2 — own bucket** | `https://library.motionmix.app/fonts` | `r2/manifest.json`: 1,161 families (35 of them variable, `minEngine: 2`), 2,763 styles from 2,673 files, 1.13 GB + `r2/index.json` (pair-scorer index + seed pairs) | current — new apps read it |
 | R1 — jsDelivr | `https://cdn.jsdelivr.net/gh/remuxtech/motionmix-fonts@<ref>` | `manifest.json` at the repo root, 150 families, static files only | frozen; shipped apps still read `@main` |
 
 Both manifests use the same `schemaVersion: 1` shape (every newer field is
@@ -33,13 +33,13 @@ User-Agent (the zone's Browser Integrity Check refuses e.g. Python's default).
 ### Manifest (`schemaVersion: 1`)
 
 Top level: `catalog` (`"r2"`), `catalogVersion`, `generated`, `sources`
-(the google/fonts commit), `index` (`{file, sha256, bytes}` of the immutable
+(the google/fonts commit of every family without its own `source`), `index` (`{file, sha256, bytes}` of the immutable
 index), `featured` (ordered names), `families`.
 
 Per family: `name · slug · category · subsets · license` (SPDX:
 `OFL-1.1` / `Apache-2.0` / `UFL-1.0`, derived from the licence text) `·
-licenseFile · rfn · reservedFontNames? · origin · minEngine? · designer? ·
-preview? · styles[…]`. A style is static —
+licenseFile · rfn · reservedFontNames? · origin · source? · minEngine? ·
+designer? · preview? · styles[…]`. A style is static —
 `{name, weight, italic, file, bytes, sha256, replaces?}` — or, ADR 125 Am. 3,
 a named instance of a variable file:
 
@@ -74,6 +74,12 @@ a named instance of a variable file:
   subset glyphs, trimmed name table) — variable-only families without a
   binding RFN, and the R1 families without `rfn`. On R1 the 20 `rfn`
   families with static originals live at `fonts/<slug>/upstream/`.
+  `upstream` (since 2026.12.30.1): the project's own static TTFs, byte-identical,
+  for a family Google Fonts does not have. No reader looks at `origin` (app,
+  engine and `mx` tools ignore it), so a new value needs no new app.
+- `source` — the page, with its commit, the files are from: every `upstream`
+  family, and a google/fonts family merged in from another commit than
+  `sources` names.
 
 The index schema (the contract for the studio pair scorer) is in
 [`INDEX.md`](INDEX.md).
@@ -105,6 +111,18 @@ over its named instances (the instance the font names after the style, e.g.
 Encode Sans "Regular" at wdth 100, else the one at wght with every other axis
 at its default). Every refused family is in `r2/excluded.json` with its reason.
 
+**Additions** — `r2/additions.json` names the families taken in by hand (28 since
+2026.12.30.1), each with why and where it was checked. They skip only the quality
+cut-off (Google rates most expressive faces low, and new families not at all), so
+a full rebuild keeps them; a build that would refuse one stops. Their `subsets`
+come from the files' own glyphs. `italic` keeps one italic in a category that
+ships none; `variable` serves the unmodified variable file although the name is
+not reserved. A family from outside Google Fonts (`origin: "upstream"`) has its
+category, designer, licence and styles there, each file by URL and sha256; the
+`weight` there wins over the file's own (Basteleur Bold calls itself 400), and
+the style is named after it (Sinistre Dark → `Black`, Basteleur Moonlight →
+`Light`), because the app reads weights from style names.
+
 ## Licensing
 
 Only OFL-1.1, Apache-2.0 and UFL-1.0 families are hosted. Every family's
@@ -127,6 +145,8 @@ licence text is published (`licenseFile`) and must travel with its files
   Instancing happens only in memory, for the index metrics and the
   neutrally named preview; no instanced file is distributed.
   `r2/excluded.json` lists every refused family.
+- Two additions without a reserved name (Grandstander, Libre Caslon Condensed)
+  ship their unmodified variable files the same way.
 
 Rules and the decision record: ADR 125 Amendments 2 and 3
 (`planning/motionmix_master/decisions/125_font_system_standard.md` in the
@@ -143,19 +163,23 @@ git -C gf sparse-checkout set --no-cone '/ofl/*/METADATA.pb' '/apache/*/METADATA
     '/ofl/*/OFL.txt' '/apache/*/LICENSE.txt' '/ufl/*/UFL.txt' '/tags/all/*'
 git -C gf checkout main
 curl -A curl/7.64 -o gf_metadata.json https://fonts.google.com/metadata/fonts
+python3 -m venv .venv && .venv/bin/pip install fonttools numpy
 
 .venv/bin/python tools/build_catalog.py --gf-repo gf --site-metadata gf_metadata.json --build <dir> --version <yyyy.mm.dd.n>
 .venv/bin/python tools/build_index.py   --gf-repo gf --site-metadata gf_metadata.json --build <dir>
 .venv/bin/python tools/pairing/golden.py --check
-.venv/bin/python tools/publish_r2.py    --build <dir>      # outside the agent sandbox; BEFORE committing r2/
+.venv/bin/python tools/publish_r2.py    --build <dir> --sign-key ~/.motionmix/keys/motionmix-trust-production.pem      # outside the agent sandbox; BEFORE committing r2/
 git add r2 && git commit                                   # r2/manifest.json = what is published
 ```
 
 Pin the checkout to the manifest's `sources.google/fonts` commit to reproduce
-a catalog byte for byte. `build_catalog.py --only "A,B,…"` rebuilds just those
+a catalog byte for byte (a family with its own `source`: that commit).
+`build_catalog.py --only "A,B,…"` rebuilds just those
 families and merges them into `r2/manifest.json` / `r2/excluded.json` (how
-2026.10.08.3 switched the 33 variable families); only their files have to be
-in `<dir>`. `build_index.py` reuses the published index's metrics for every
+2026.10.08.3 switched the 33 variable families and 2026.12.30.1 took in the 28
+additions); only their files have to be in `<dir>`. After it, run
+`build_index.py --merge`: every other family keeps its published record, whatever
+Google's tags and ranks say today. `build_index.py` reuses the published index's metrics for every
 face it already measured (git HEAD `r2/index.json` + `r2/manifest.json`), so
 it needs only the NEW faces' files; `--no-reuse` measures all.
 

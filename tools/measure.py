@@ -60,7 +60,8 @@ SUBSET_RANGES = {
 _SUBSET_CPS = {}
 
 
-def _subset_cps(name):
+def subset_cps(name):
+    """The assigned code points of a subset's ranges."""
     if name not in _SUBSET_CPS:
         cps = [cp for lo, hi in SUBSET_RANGES[name] for cp in range(lo, hi + 1)
                if unicodedata.category(chr(cp)) != "Cn"]
@@ -311,7 +312,7 @@ def measure(path, subsets=(), location=None):
     cov = {}
     for s in subsets:
         if s in SUBSET_RANGES:
-            cps = _subset_cps(s)
+            cps = subset_cps(s)
             cov[s] = _r(sum(1 for cp in cps if cp in f.cmap) / len(cps), 2)
     out["cov"] = cov
     f.close()

@@ -9,7 +9,7 @@
  },
  "seeds": {
   "file": "../../../pairing/seed_pairs.json",
-  "sha256": "ad23bb527a11508e906d3702ef8410c4acc96ca2d5d91cf994fc78c443c6f345"
+  "sha256": "f954d7e9c5b95579f2eee1f866e7dfecaff59721a1416b2d41bfaf9a7e3f8c25"
  },
  "topN": 15,
  "deckN": 10,

@@ -1,0 +1,345 @@
+{
+ "version": 1,
+ "about": "Families taken in by hand (tools/build_catalog.py). They skip Google's two quality gates; licence and every other gate still apply, and their subsets come from the files' own glyphs. origin gf-repo: the files come from the google/fonts checkout by the usual weight policy (`source` = where they were checked; `italic`: one italic although the category has none; `variable`: the unmodified variable file at its named instances although the name is not reserved). origin upstream: not on Google Fonts, so the record is all there is; `styles` and `license` are held to their sha256, and `weight` is the catalog's whatever the file says. Checked 2026-12-30: standard OFL 1.1 text, letters of Polish, Czech and Turkish, title and small sizes by eye.",
+ "families": [
+  {
+   "name": "Bahiana",
+   "slug": "bahiana",
+   "origin": "gf-repo",
+   "why": "Tall cut-paper capitals for travel, street food, festivals. Large titles only",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bahiana"
+  },
+  {
+   "name": "Basteleur",
+   "slug": "basteleur",
+   "origin": "upstream",
+   "why": "Medieval tarot warmth without being hard to read: fantasy, craft, folk music",
+   "source": "https://gitlab.com/velvetyne/basteleur/-/tree/f32302d63d46e9b996f329648b0f2df01c9190f5/fonts/ttf",
+   "category": "display",
+   "designer": "Keussel",
+   "license": {
+    "url": "https://gitlab.com/velvetyne/basteleur/-/raw/f32302d63d46e9b996f329648b0f2df01c9190f5/LICENSE.txt",
+    "sha256": "bf7e42d235d42957d4d081f3416c49354cc1fb21580d86ee0cf0136a58199b51"
+   },
+   "styles": [
+    {
+     "weight": 300,
+     "italic": false,
+     "url": "https://gitlab.com/velvetyne/basteleur/-/raw/f32302d63d46e9b996f329648b0f2df01c9190f5/fonts/ttf/Basteleur-Moonlight.ttf",
+     "sha256": "c36224f0c66b8f9abe7f2b98f22f69781df9005199f537dd37b327f7dd6520e3",
+     "note": "the file calls this style Moonlight"
+    },
+    {
+     "weight": 700,
+     "italic": false,
+     "url": "https://gitlab.com/velvetyne/basteleur/-/raw/f32302d63d46e9b996f329648b0f2df01c9190f5/fonts/ttf/Basteleur-Bold.ttf",
+     "sha256": "b174c9008d8a2fb2f00c9e6697fea26c0561ee5cf798c32c4b75ec5b8066bc02",
+     "note": "the file calls itself 400"
+    }
+   ]
+  },
+  {
+   "name": "Berkshire Swash",
+   "slug": "berkshireswash",
+   "origin": "gf-repo",
+   "why": "Storybook, bakery, holiday and craft titles",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/berkshireswash"
+  },
+  {
+   "name": "Caacupe One",
+   "slug": "caacupeone",
+   "origin": "gf-repo",
+   "why": "Condensed poster face with warmth: long titles in 9:16",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/caacupeone"
+  },
+  {
+   "name": "Chonburi",
+   "slug": "chonburi",
+   "origin": "gf-repo",
+   "why": "Wide, calm luxury titles, also in Thai and Vietnamese",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/chonburi"
+  },
+  {
+   "name": "Delicious Handrawn",
+   "slug": "delicioushandrawn",
+   "origin": "gf-repo",
+   "why": "Narrow marker handwriting: recipe and daily vlog titles",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/delicioushandrawn"
+  },
+  {
+   "name": "Drafting Mono",
+   "slug": "draftingmono",
+   "origin": "upstream",
+   "why": "Friendly typewriter mono: code, dates, credits, small labels",
+   "source": "https://github.com/indestructible-type/Drafting/tree/22d99c5c92c0a48ccb5b001b6aabb1b67d44083b/fonts/ttf",
+   "category": "monospace",
+   "designer": "Owen Earl",
+   "license": {
+    "url": "https://raw.githubusercontent.com/indestructible-type/Drafting/22d99c5c92c0a48ccb5b001b6aabb1b67d44083b/OFL.txt",
+    "sha256": "557f336ca11d738cea76ce7f9147b463f042e50b3d319cbd68fc6f1752fd3e9d"
+   },
+   "styles": [
+    {
+     "weight": 400,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/indestructible-type/Drafting/22d99c5c92c0a48ccb5b001b6aabb1b67d44083b/fonts/ttf/DraftingMono-Regular.ttf",
+     "sha256": "b964f825c3f21d122f4dbdffc1ea7b32b9eddf1d92a5a76862613ba3e91b440c"
+    },
+    {
+     "weight": 500,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/indestructible-type/Drafting/22d99c5c92c0a48ccb5b001b6aabb1b67d44083b/fonts/ttf/DraftingMono-Medium.ttf",
+     "sha256": "88108915d51a7875aa1d7f0f77220d61bf4cb7f9a66404c6b9082cf921d1a081"
+    },
+    {
+     "weight": 700,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/indestructible-type/Drafting/22d99c5c92c0a48ccb5b001b6aabb1b67d44083b/fonts/ttf/DraftingMono-Bold.ttf",
+     "sha256": "89a3bbf1a4aa6bd6eecd9487866e8b24a51b35ebbd72a2e8e467ee785c147b53"
+    },
+    {
+     "weight": 400,
+     "italic": true,
+     "url": "https://raw.githubusercontent.com/indestructible-type/Drafting/22d99c5c92c0a48ccb5b001b6aabb1b67d44083b/fonts/ttf/DraftingMono-Italic.ttf",
+     "sha256": "5f6f84c915ab705174441dabf3519b68f7f651defba88c459589130f440fa1f5"
+    }
+   ]
+  },
+  {
+   "name": "Fahkwang",
+   "slug": "fahkwang",
+   "origin": "gf-repo",
+   "why": "Sans with thick and thin strokes: beauty, travel, calm captions, also in Thai",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fahkwang"
+  },
+  {
+   "name": "Girassol",
+   "slug": "girassol",
+   "origin": "gf-repo",
+   "why": "Painted-sign capitals: cafes, markets, vintage labels",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/girassol"
+  },
+  {
+   "name": "Gloock",
+   "slug": "gloock",
+   "origin": "gf-repo",
+   "why": "Big elegant titles: fashion, food, weddings, magazine covers",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gloock"
+  },
+  {
+   "name": "Gloria Hallelujah",
+   "slug": "gloriahallelujah",
+   "origin": "gf-repo",
+   "why": "Real felt-pen handwriting: vlog notes, comics, arrows and labels",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gloriahallelujah"
+  },
+  {
+   "name": "Goldman",
+   "slug": "goldman",
+   "origin": "gf-repo",
+   "why": "Square and wide: gaming, cars, scores, countdowns",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/goldman"
+  },
+  {
+   "name": "Grandstander",
+   "slug": "grandstander",
+   "origin": "gf-repo",
+   "why": "Playful rounded face with every weight: kids, games, cheerful captions",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/grandstander",
+   "variable": true,
+   "italic": true
+  },
+  {
+   "name": "Holtwood One SC",
+   "slug": "holtwoodonesc",
+   "origin": "gf-repo",
+   "why": "Wide wood-type posters, barbecue, western, event names",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/holtwoodonesc"
+  },
+  {
+   "name": "Lemon",
+   "slug": "lemon",
+   "origin": "gf-repo",
+   "why": "Round, cheerful retro titles: kids, snacks, vlogs",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lemon"
+  },
+  {
+   "name": "Libre Caslon Condensed",
+   "slug": "librecasloncondensed",
+   "origin": "gf-repo",
+   "why": "Slim, elegant bookish titles that fit long words in 9:16",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librecasloncondensed",
+   "variable": true
+  },
+  {
+   "name": "Mattone",
+   "slug": "mattone",
+   "origin": "upstream",
+   "why": "Wide, heavy modern sans: product, tech, sport openers",
+   "source": "https://github.com/collletttivo/mattone/tree/b1dc55dc6a432708ab00329d452d8f6907c6e570/fonts",
+   "category": "sans-serif",
+   "designer": "Nunzio Mazzaferro",
+   "license": {
+    "url": "https://raw.githubusercontent.com/collletttivo/mattone/b1dc55dc6a432708ab00329d452d8f6907c6e570/LICENSE.txt",
+    "sha256": "c6b0b6376b9aa4290f1d4841f3fb12fae229710b3834fc9a77207d3f5ed9381a"
+   },
+   "styles": [
+    {
+     "weight": 400,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/collletttivo/mattone/b1dc55dc6a432708ab00329d452d8f6907c6e570/fonts/Mattone-Regular.ttf",
+     "sha256": "df6cc70d3e28e91152b6c107a9bd112c264bb030fc27198721c531d00883016e"
+    },
+    {
+     "weight": 700,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/collletttivo/mattone/b1dc55dc6a432708ab00329d452d8f6907c6e570/fonts/Mattone-Bold.ttf",
+     "sha256": "55b390dc1829b33dc32af0a5c66ef3dde09377e7a896deafa80289411b27e30e"
+    },
+    {
+     "weight": 900,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/collletttivo/mattone/b1dc55dc6a432708ab00329d452d8f6907c6e570/fonts/Mattone-Black.ttf",
+     "sha256": "ca095d075d591e2a30b360c9a5c0377160d0de6a1592d9c5d337b23eba9a35ae"
+    }
+   ]
+  },
+  {
+   "name": "Overused Grotesk",
+   "slug": "overusedgrotesk",
+   "origin": "upstream",
+   "why": "Tight modern grotesk: Black for titles, Regular and Medium for small text",
+   "source": "https://github.com/RandomMaerks/Overused-Grotesk/tree/749aa2c96c43a4af2d6932607ed42a5709982c5f/fonts/ttf",
+   "category": "sans-serif",
+   "designer": "RandomMaerks",
+   "license": {
+    "url": "https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/749aa2c96c43a4af2d6932607ed42a5709982c5f/LICENSE.txt",
+    "sha256": "98368b3c856bb6f6025c012328a6365785b79da98f71be589ef57d7dfd28163c"
+   },
+   "styles": [
+    {
+     "weight": 400,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/749aa2c96c43a4af2d6932607ed42a5709982c5f/fonts/ttf/OverusedGrotesk-Regular.ttf",
+     "sha256": "69461ad99d36adcf9f6bf9cfdc0890908f72b9f2d83f91898262215969712841"
+    },
+    {
+     "weight": 500,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/749aa2c96c43a4af2d6932607ed42a5709982c5f/fonts/ttf/OverusedGrotesk-Medium.ttf",
+     "sha256": "2132f3be6579b10777f93932ce06840deecbd3174cde230c0e88c39660416521"
+    },
+    {
+     "weight": 700,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/749aa2c96c43a4af2d6932607ed42a5709982c5f/fonts/ttf/OverusedGrotesk-Bold.ttf",
+     "sha256": "d711f6f6e292b44df5613173c77686d4c451d69b37f3360dfff6ee1dc11d5e5d"
+    },
+    {
+     "weight": 900,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/749aa2c96c43a4af2d6932607ed42a5709982c5f/fonts/ttf/OverusedGrotesk-Black.ttf",
+     "sha256": "58c3e45c03cabd81d75edd902c331d54f3ce44083cb4d4f717dc1330dc53f00f"
+    }
+   ]
+  },
+  {
+   "name": "Patrick Hand",
+   "slug": "patrickhand",
+   "origin": "gf-repo",
+   "why": "Neat handwriting that also works small: notes, recipes, labels",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/patrickhand"
+  },
+  {
+   "name": "Pirata One",
+   "slug": "pirataone",
+   "origin": "gf-repo",
+   "why": "The most readable blackletter: games, metal, beer, Halloween",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/pirataone"
+  },
+  {
+   "name": "Praise",
+   "slug": "praise",
+   "origin": "gf-repo",
+   "why": "Bold brush script for one or two words: sport, music, thank you",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/praise"
+  },
+  {
+   "name": "Redaction",
+   "slug": "redaction",
+   "origin": "gf-repo",
+   "why": "Documentary, news and essay titles; the Regular also holds up as small text",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/redaction"
+  },
+  {
+   "name": "Redaction 35",
+   "slug": "redaction35",
+   "origin": "gf-repo",
+   "why": "The same serif as a bad photocopy: tech, crime, music titles",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/redaction35",
+   "italic": true
+  },
+  {
+   "name": "Road Rage",
+   "slug": "roadrage",
+   "origin": "gf-repo",
+   "why": "Condensed and worn: action, garage, horror, skate",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/roadrage"
+  },
+  {
+   "name": "Sedgwick Ave Display",
+   "slug": "sedgwickavedisplay",
+   "origin": "gf-repo",
+   "why": "Graffiti marker: street, hip hop, sport. Titles only",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/sedgwickavedisplay"
+  },
+  {
+   "name": "Shrikhand",
+   "slug": "shrikhand",
+   "origin": "gf-repo",
+   "why": "Loud, happy retro titles: food, summer, sale, also in Gujarati",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/shrikhand"
+  },
+  {
+   "name": "Sinistre",
+   "slug": "sinistre",
+   "origin": "upstream",
+   "why": "Strange, calligraphic titles: mystery, wine, theatre",
+   "source": "https://github.com/collletttivo/sinistre/tree/fbf85f1130670ff2e1b944a17ec13872996b4305/fonts",
+   "category": "display",
+   "designer": "Jules Durand",
+   "license": {
+    "url": "https://raw.githubusercontent.com/collletttivo/sinistre/fbf85f1130670ff2e1b944a17ec13872996b4305/LICENSE.txt",
+    "sha256": "c6b0b6376b9aa4290f1d4841f3fb12fae229710b3834fc9a77207d3f5ed9381a"
+   },
+   "styles": [
+    {
+     "weight": 400,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/collletttivo/sinistre/fbf85f1130670ff2e1b944a17ec13872996b4305/fonts/Sinistre-Regular.ttf",
+     "sha256": "3abb91cf0d09fb3c7198597cd27d435b81f2213621ee39571f421a89be8c4d16"
+    },
+    {
+     "weight": 700,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/collletttivo/sinistre/fbf85f1130670ff2e1b944a17ec13872996b4305/fonts/Sinistre-Bold.ttf",
+     "sha256": "1aef5b3cedccb80c1fd99d54f70b2ce442e7024d11170b3a5223cb3f3393a802"
+    },
+    {
+     "weight": 900,
+     "italic": false,
+     "url": "https://raw.githubusercontent.com/collletttivo/sinistre/fbf85f1130670ff2e1b944a17ec13872996b4305/fonts/Sinistre-Dark.ttf",
+     "sha256": "b801f48d5658cfa01bfdaf75b0a2d2a5663308f8f97ac8675e1bbf43745f72af",
+     "note": "the file calls this style Dark"
+    }
+   ]
+  },
+  {
+   "name": "Yeseva One",
+   "slug": "yesevaone",
+   "origin": "gf-repo",
+   "why": "Warm, feminine titles; one of the few with Cyrillic and Vietnamese",
+   "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/yesevaone"
+  }
+ ]
+}

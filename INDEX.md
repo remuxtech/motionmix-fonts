@@ -28,7 +28,7 @@ unknown fields. Renames/removals bump `schemaVersion`. Any value below may be
 | `fitVersion` | the rule set behind `fit` (`"rules-1"`) |
 | `measureVersion` | the metric definitions below (`1`) |
 | `moods` | the 20 Google "Expressive" tag names, in the order of every face's `moods` array |
-| `tagNames` | dictionary for family `tags` (full GF tag paths, e.g. `/Serif/Didone`) |
+| `tagNames` | dictionary for family `tags` (full GF tag paths, e.g. `/Serif/Didone`); in no promised order (a merge appends) |
 | `pairs` | the hand-checked seed pairs (below), in file order |
 | `families` | records below |
 
@@ -44,13 +44,13 @@ unknown fields. Renames/removals bump `schemaVersion`. Any value below may be
 | `designers` | list |
 | `license` | `OFL-1.1` · `Apache-2.0` · `UFL-1.0` |
 | `rfn` | modified derivatives may not use the name (see README) |
-| `popularity`, `trending` | Google Fonts ranks (1 = most), public site metadata. A weak prior only — popularity is a trap as a pairing signal |
+| `popularity`, `trending` | Google Fonts ranks (1 = most), public site metadata; `null` for a family Google does not have. A weak prior only — popularity is a trap as a pairing signal |
 | `dateAdded` | ISO date the family joined Google Fonts (era proxy) |
 | `subsets` | Google subsets the family supports |
 | `primaryScript` | ISO 15924 code for non-Latin-first families (`Deva`, `Arab`…), else `null` |
 | `axes` | the UPSTREAM variable axes `[tag, min, max]` — informational (a `minEngine: 2` family ships that variable file; its faces are named instances) |
 | `weights` | shipped upright weights |
-| `quality` | mean of Google's four `/Quality/*` tags (0–100); the catalog gate is ≥ 67.5 |
+| `quality` | mean of Google's four `/Quality/*` tags (0–100); the catalog gate is ≥ 67.5, except for `r2/additions.json` (lower, or `null` when Google has not rated the family) |
 | `tags` | `[[tagNames index, score 0–100], …]` — family-level classification, theme, seasonal, purpose, quality tags |
 | `cov` | measured coverage per subset, 0–1: the share of a representative assigned-code-point set present in the cmap (Regular-most face). Fractions below 1 for `*-ext` subsets are normal |
 | `minEngine` | present (= 2) only on a family the manifest serves as a variable file at named instances (ADR 125 Am. 3); absent = 1 |
@@ -62,7 +62,7 @@ unknown fields. Renames/removals bump `schemaVersion`. Any value below may be
 |---|---|
 | `style`, `weight`, `italic` | as in the manifest |
 | `bytes` | size of the file the face downloads (uncompressed; for a variable face the whole variable file, shared by the family's faces of that italic-ness) — lets the scorer avoid multi-MB CJK faces when prefetching |
-| `moods` | 20 ints, 0–100, aligned with top-level `moods`. Google scores some moods per weight (`wght@100/400/900`…): the value is interpolated linearly at this face's weight and clamped to the end points outside the assessed range; width-axis rows use the width closest to 100. A mood with no per-weight rows uses the family-level score; absent in Google's data = 0 |
+| `moods` | 20 ints, 0–100, aligned with top-level `moods`. Google scores some moods per weight (`wght@100/400/900`…): the value is interpolated linearly at this face's weight and clamped to the end points outside the assessed range; width-axis rows use the width closest to 100. A mood with no per-weight rows uses the family-level score; absent in Google's data = 0 (all 0 for a family Google has not tagged) |
 | `m` | measured metrics (below) |
 | `fit` | `{display, support, caption}`, 0–1 |
 

@@ -32,6 +32,12 @@ Families:
         file's named instances (`variable` style, family `minEngine: 2`,
         tools/varfont.py). That includes the R1 families R1 still serves as
         Fonts-API statics (their old sha256s become `replaces`).
+  * ADDITIONS — r2/additions.json: families taken in by hand. They skip the
+    two quality gates (every other gate still applies) and their `subsets`
+    come from the files' own glyphs. A family Google does not have carries
+    its own category / designer / licence / styles there and has origin
+    "upstream": the project's own static TTFs, byte-identical, fetched from
+    the pinned URLs and held to the pinned sha256s.
 
 Usage:
     tools/build_catalog.py --gf-repo <google/fonts sparse checkout> \
@@ -54,6 +60,8 @@ import threading
 import time
 import urllib.request
 
+from fontTools.ttLib import TTFont
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import gfmeta  # noqa: E402
 import preview as ft_preview  # noqa: E402
@@ -62,6 +70,8 @@ import varfont  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 V1_MANIFEST = ROOT / "manifest.json"
 OUT_DIR = ROOT / "r2"
+ADDITIONS = ROOT / "r2/additions.json"
+CDN_URL = "https://library.motionmix.app/fonts"
 CSS2_URL = "https://fonts.googleapis.com/css2?family={spec}"
 UA = "curl/7.64"  # a non-browser UA makes css2 serve whole static TTFs
 
@@ -121,6 +131,26 @@ def fetch_cached(build, url):
     return data
 
 
+def fetch_pinned(build, sub, ext, item):
+    """An additions.json file ({url, sha256}): the build dir's copy, else its upstream URL, else our own
+    CDN's (every published object stays there). Any source serves: the bytes are held to the sha256."""
+    digest = item["sha256"]
+    path = build / sub / f"{digest}.{ext}"
+    if path.exists() and sha256(path.read_bytes()) == digest:
+        return path.read_bytes()
+    tried = []
+    for url in (item["url"], f"{CDN_URL}/{sub}/{digest}.{ext}"):
+        try:
+            data = fetch(url, retries=2)
+        except Exception as e:  # noqa: BLE001 — the next source may have it
+            tried.append(f"{url}: {e}")
+            continue
+        if sha256(data) == digest:
+            return data
+        tried.append(f"{url}: other bytes than the pinned sha256")
+    raise RuntimeError("; ".join(tried))
+
+
 def slug_of(family):
     return family.lower().replace(" ", "")
 
@@ -136,11 +166,11 @@ def category_of(site_entry):
     return (site_entry.get("category", "").lower() or "sans-serif").replace(" ", "-")
 
 
-def pick_styles(uprights, italics, category):
+def pick_styles(uprights, italics, category, with_italic=False):
     """Weight policy: the targets 400 / 700 / 500 / 900 (≤4 uprights), each
     taken exactly or by the nearest unused weight within ±100; nothing near
     400 → the available weight closest to it. Plus one italic (400, or the
-    nearest within ±100) for text categories."""
+    nearest within ±100) for text categories (`with_italic`: for any)."""
     chosen = []
     for target in TARGET_WEIGHTS:
         if target in uprights and target not in chosen:
@@ -155,7 +185,7 @@ def pick_styles(uprights, italics, category):
     out = [(w, False) for w in sorted(chosen)]
     if not out and italics:   # italic-only families (e.g. Molle)
         return [(min(italics, key=lambda w: (abs(w - 400), w)), True)]
-    if category in ITALIC_CATEGORIES and italics:
+    if (with_italic or category in ITALIC_CATEGORIES) and italics:
         near = sorted((w for w in italics if abs(w - 400) <= 100), key=lambda w: (abs(w - 400), w))
         if near:
             out.append((near[0], True))
@@ -176,6 +206,36 @@ def parse_css2(css):
         if style and weight and url:
             out[(int(weight.group(1)), style.group(1) == "italic")] = url.group(1)
     return out
+
+
+# ── additions (families taken in by hand) ───────────────────────────────────
+# `latin-ext` promises more than a share of its range: these languages' letters, all of them.
+LATIN_EXT_LETTERS = {ord(c) for c in "ąćęłńóśźżčďéěíňřšťúůýžçğıöşü" "ĄĆĘŁŃÓŚŹŻČĎÉĚÍŇŘŠŤÚŮÝŽÇĞİÖŞÜ"}
+COVERS, COVERS_EXT = 0.9, 0.4     # share of measure.SUBSET_RANGES a listed subset has (Google's own *-ext lists are loose)
+
+
+def load_additions():
+    """{family name: record} of r2/additions.json."""
+    return {a["name"]: a for a in json.loads(ADDITIONS.read_text())["families"]} if ADDITIONS.exists() else {}
+
+
+def real_subsets(paths):
+    """The Google subsets the glyphs of EVERY file cover (Google lists cyrillic-ext for Gloock, which has none)."""
+    import measure   # numpy: only a build with additions needs it
+    cmaps = []
+    for path in paths:
+        font = TTFont(path, lazy=True)
+        cmaps.append(set(font.getBestCmap() or {}))
+        font.close()
+    cmap = set.intersection(*cmaps)
+    out = []
+    for subset in measure.SUBSET_RANGES:
+        cps = measure.subset_cps(subset)
+        share = sum(1 for cp in cps if cp in cmap) / len(cps)
+        if share >= (COVERS_EXT if subset.endswith("-ext") else COVERS) \
+                and (subset != "latin-ext" or LATIN_EXT_LETTERS <= cmap):
+            out.append(subset)
+    return sorted(out)
 
 
 # ── selection ───────────────────────────────────────────────────────────────
@@ -199,10 +259,10 @@ def frozen_goes_variable(v1_entry, rec):
             and not repo_static_files(rec) and bool(varfont.variable_paths(rec)))
 
 
-def select(repo, site, tags, frozen, frozen_only):
-    """→ (plans, excluded). A plan = one family to build. `frozen` = {name: R1 entry}."""
+def select(repo, site, tags, frozen, frozen_only, additions):
+    """→ (plans, excluded). A plan = one family to build. `frozen` = {name: R1 entry}, `additions` = {name: record}."""
     plans, excluded = [], {}
-    for name in sorted(set(site) | set(frozen)):
+    for name in sorted(set(site) | set(frozen) | set(additions)):
         entry = site.get(name, {})
         rec = repo.get(name)
         if name in frozen:
@@ -213,6 +273,10 @@ def select(repo, site, tags, frozen, frozen_only):
                 plans.append({"name": name, "kind": "frozen", "site": entry, "rec": rec})
             continue
         if frozen_only:
+            continue
+        added = additions.get(name)
+        if added and added["origin"] == "upstream":   # the pinned files, even when Google takes the family up later
+            plans.append({"name": name, "kind": "upstream", "site": {}, "rec": None, "added": added})
             continue
         t = tags.get(name, {})
         all_tags = {k for spec in t.values() for k in spec}
@@ -232,34 +296,35 @@ def select(repo, site, tags, frozen, frozen_only):
             why = "learn-to-write"
         elif entry.get("colorCapabilities"):
             why = "colour font (engine colour-glyph path unverified)"
-        elif quality is None:
+        elif quality is None and not added:
             why = "no GF quality tags"
-        elif quality < QUALITY_CUTOFF:
+        elif not added and quality < QUALITY_CUTOFF:
             why = f"quality {quality:.1f} < {QUALITY_CUTOFF}"
         if why:
             excluded[name] = why
             continue
         category = category_of(entry)
+        with_italic = bool(added and added.get("italic"))
         statics = repo_static_files(rec)
         if statics:
             ups = {w for (w, i) in statics if not i}
             its = {w for (w, i) in statics if i}
-            variants = pick_styles(ups, its, category)
-            plans.append({"name": name, "kind": "gf-repo", "site": entry, "rec": rec,
+            variants = pick_styles(ups, its, category, with_italic)
+            plans.append({"name": name, "kind": "gf-repo", "site": entry, "rec": rec, "added": added,
                           "variants": [(w, i, statics[(w, i)]) for w, i in variants]})
             continue
-        if gfmeta.must_rename_if_modified(name, rec["license"], rec["rfn"]):
+        if (added and added.get("variable")) or gfmeta.must_rename_if_modified(name, rec["license"], rec["rfn"]):
             # no unmodified static: the unmodified variable files at their named instances
             if not varfont.variable_paths(rec):
                 excluded[name] = "binding RFN/UFL and neither a static nor a variable TTF upstream"
                 continue
-            plans.append({"name": name, "kind": "gf-variable", "site": entry, "rec": rec})
+            plans.append({"name": name, "kind": "gf-variable", "site": entry, "rec": rec, "added": added})
             continue
         fonts = entry.get("fonts", {})
         ups = {int(k) for k in fonts if k.isdigit()}
         its = {int(k[:-1]) for k in fonts if k.endswith("i") and k[:-1].isdigit()}
-        plans.append({"name": name, "kind": "gf-api", "site": entry, "rec": rec,
-                      "variants": [(w, i, None) for w, i in pick_styles(ups, its, category)]})
+        plans.append({"name": name, "kind": "gf-api", "site": entry, "rec": rec, "added": added,
+                      "variants": [(w, i, None) for w, i in pick_styles(ups, its, category, with_italic)]})
     return plans, excluded
 
 
@@ -297,7 +362,7 @@ def build_variable_family(plan, args):
     else:
         ups, its = varfont.available_weights(records, style_name)
         category = category_of(site)
-        wanted = pick_styles(ups, its, category)
+        wanted = pick_styles(ups, its, category, bool((plan.get("added") or {}).get("italic")))
         replaces = {}
         subsets = sorted(s for s in site.get("subsets", []) if s != "menu")
     styles = []
@@ -316,7 +381,8 @@ def build_family(plan, args, frozen):
     name = plan["name"]
     site = plan["site"]
     rec = plan["rec"]
-    slug = slug_of(name)
+    added = plan.get("added")
+    slug = added["slug"] if added else slug_of(name)
 
     if plan["kind"] == "gf-variable":
         lic_bytes = pathlib.Path(rec["licensePath"]).read_bytes()
@@ -337,6 +403,12 @@ def build_family(plan, args, frozen):
         # originals now ship those (origin gf-repo, see tools/rfn_upstream.py)
         origin = v1.get("origin", "gf-api")
         replaces = {(s["weight"], s["italic"]): s["replaces"] for s in v1["styles"] if s.get("replaces")}
+    elif plan["kind"] == "upstream":
+        replaces = {}
+        lic_bytes = fetch_pinned(build, "licenses", "txt", added["license"])
+        category, subsets, origin = added["category"], [], "upstream"   # subsets: from the glyphs, below
+        # `weight` is ours to say: a file may name another in its OS/2 table (Basteleur Bold: 400)
+        files = [(s["weight"], s["italic"], fetch_pinned(build, "files", "ttf", s)) for s in added["styles"]]
     else:
         replaces = {}
         lic_bytes = pathlib.Path(rec["licensePath"]).read_bytes()
@@ -385,6 +457,8 @@ def build_family(plan, args, frozen):
                            "file": f"files/{digest}.ttf", "bytes": len(data), "sha256": digest})
             if replaces.get((w, i)):
                 styles[-1]["replaces"] = replaces[(w, i)]   # earlier sha256s of this style (heal map)
+    if added:
+        subsets = real_subsets(sorted({build / varfont.style_source(s)[0] for s in styles}))
 
     src_style = min(styles, key=lambda s: abs(s["weight"] - 400) + (1 if s["italic"] else 0))
     src_file, _, _, src_coords = varfont.style_source(src_style)
@@ -416,7 +490,9 @@ def build_family(plan, args, frozen):
         entry["minEngine"] = varfont.ENGINE_LEVEL_VARIABLE   # ADR 125 Am. 3
     if reserved:
         entry["reservedFontNames"] = reserved
-    designer = gfmeta.first(rec["meta"], "designer") if rec else None
+    if plan.get("source"):
+        entry["source"] = plan["source"]         # where these files are from, when not `sources` (see main)
+    designer = gfmeta.first(rec["meta"], "designer") if rec else (added or {}).get("designer")
     if designer:
         entry["designer"] = designer
     if preview_rel:
@@ -462,13 +538,19 @@ def main():
     v1 = json.loads(V1_MANIFEST.read_text())
     frozen = {f["name"]: f for f in v1["families"]}
 
-    plans, excluded = select(fams, site, tags, frozen, args.frozen_only)
+    additions = {} if args.frozen_only else load_additions()
+    plans, excluded = select(fams, site, tags, frozen, args.frozen_only, additions)
+    lost = [n for n in additions if n in excluded]
     if args.only:
         keep = {x.strip().lower() for x in args.only.split(",")}
         plans = [p for p in plans if p["name"].lower() in keep]
+        lost = [n for n in lost if n.lower() in keep]
+    if lost:   # a family taken in by hand never leaves by a filter: change additions.json, or the checkout
+        raise SystemExit("r2/additions.json names families this build refuses: "
+                         + "; ".join(f"{n}: {excluded[n]}" for n in lost))
     slugs = {}
     for p in plans:
-        s = slug_of(p["name"])
+        s = p["added"]["slug"] if p.get("added") else slug_of(p["name"])
         if s in slugs:
             raise SystemExit(f"slug collision: {p['name']} / {slugs[s]}")
         slugs[s] = p["name"]
@@ -478,6 +560,19 @@ def main():
     print(f"selected {len(plans)} families {kinds}; excluded {len(excluded)}")
 
     fetch_repo_blobs(args.gf_repo, plans)
+    commit = subprocess.run(["git", "-C", args.gf_repo, "rev-parse", "HEAD"],
+                            capture_output=True, text=True).stdout.strip()
+    out = pathlib.Path(args.out)
+    previous = json.loads((out / "manifest.json").read_text()) \
+        if args.only and (out / "manifest.json").exists() else None    # merge mode
+    # `sources` names the google/fonts commit of the families that say nothing else. An "upstream" family names its
+    # own `source`; so does a google/fonts family merged in from another commit than the manifest's.
+    main_commit = previous["sources"]["google/fonts"] if previous else commit
+    for p in plans:
+        if p["kind"] == "upstream":
+            p["source"] = p["added"]["source"]
+        elif p["kind"] in ("gf-repo", "gf-variable") and commit != main_commit:
+            p["source"] = f"https://github.com/google/fonts/tree/{commit}/{p['rec']['dir']}"
 
     entries, failed = [], {}
     with futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -494,12 +589,8 @@ def main():
     for name, why in failed.items():
         excluded[name] = f"build failed: {why}"
 
-    commit = subprocess.run(["git", "-C", args.gf_repo, "rev-parse", "HEAD"],
-                            capture_output=True, text=True).stdout.strip()
-    out = pathlib.Path(args.out)
-    if args.only and (out / "manifest.json").exists():   # merge mode
+    if previous:
         rebuilt = {e["name"] for e in entries}
-        previous = json.loads((out / "manifest.json").read_text())
         entries += [e for e in previous["families"] if e["name"] not in rebuilt and e["name"] not in failed]
         # excluded.json: the rebuilt families leave it, the failed ones join; the rest is kept
         old_excluded = json.loads((out / "excluded.json").read_text()) if (out / "excluded.json").exists() else {}
@@ -511,7 +602,7 @@ def main():
         "catalog": "r2",
         "catalogVersion": args.version,
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "sources": {"google/fonts": commit, "metadata": "https://fonts.google.com/metadata/fonts"},
+        "sources": {"google/fonts": main_commit, "metadata": "https://fonts.google.com/metadata/fonts"},
         "featured": [f for f in FEATURED if f in names],
         "families": sorted(entries, key=lambda e: e["name"]),
     }

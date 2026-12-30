@@ -1,6 +1,6 @@
 {
  "version": 1,
- "catalogVersion": "2026.10.08.2",
+ "catalogVersion": "2026.12.30.1",
  "about": "Hand-checked font pairs (ADR 278): a quality floor and boost for the pair scorer. Matched by (display slug, support slug); the styles are the reviewed faces (slots still map by their own intents). moods are creator moods from tools/pairing/pair_scorer.py CREATOR_MOODS. Every family is in the R2 catalog at catalogVersion.",
  "pairs": [
   {
@@ -827,6 +827,450 @@
     "playful"
    ],
    "why": "Streamlined 70s display over a clean geometric."
+  },
+  {
+   "display": {
+    "slug": "gloock",
+    "name": "Gloock",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "figtree",
+    "name": "Figtree",
+    "style": "Regular"
+   },
+   "moods": [
+    "elegant",
+    "editorial",
+    "luxury"
+   ],
+   "why": "High-contrast display serif over a clean, friendly geometric: a magazine cover and its byline."
+  },
+  {
+   "display": {
+    "slug": "yesevaone",
+    "name": "Yeseva One",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "montserrat",
+    "name": "Montserrat",
+    "style": "Regular"
+   },
+   "moods": [
+    "elegant",
+    "luxury"
+   ],
+   "why": "Warm, rounded Didone over a plain geometric; soft drama, even detail."
+  },
+  {
+   "display": {
+    "slug": "chonburi",
+    "name": "Chonburi",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "sarabun",
+    "name": "Sarabun",
+    "style": "Regular"
+   },
+   "moods": [
+    "luxury",
+    "elegant"
+   ],
+   "why": "Wide Thai Didone with its everyday Thai text companion: one voice in both scripts."
+  },
+  {
+   "display": {
+    "slug": "redaction",
+    "name": "Redaction",
+    "style": "Bold"
+   },
+   "support": {
+    "slug": "publicsans",
+    "name": "Public Sans",
+    "style": "Regular"
+   },
+   "moods": [
+    "editorial",
+    "cinematic"
+   ],
+   "why": "Newspaper serif over a neutral grotesque; documentary titles and their source line."
+  },
+  {
+   "display": {
+    "slug": "redaction35",
+    "name": "Redaction 35",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "ibmplexmono",
+    "name": "IBM Plex Mono",
+    "style": "Regular"
+   },
+   "moods": [
+    "techy",
+    "retro"
+   ],
+   "why": "A photocopied serif over a typewriter grid: evidence and its label."
+  },
+  {
+   "display": {
+    "slug": "fahkwang",
+    "name": "Fahkwang",
+    "style": "Medium"
+   },
+   "support": {
+    "slug": "sarabun",
+    "name": "Sarabun",
+    "style": "Regular"
+   },
+   "moods": [
+    "elegant",
+    "calm"
+   ],
+   "why": "Thai sans with thick and thin strokes over a plain one of the same proportions."
+  },
+  {
+   "display": {
+    "slug": "lemon",
+    "name": "Lemon",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "nunito",
+    "name": "Nunito",
+    "style": "Regular"
+   },
+   "moods": [
+    "playful",
+    "friendly",
+    "retro"
+   ],
+   "why": "Round, bouncing retro display over a rounded text face."
+  },
+  {
+   "display": {
+    "slug": "berkshireswash",
+    "name": "Berkshire Swash",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "lato",
+    "name": "Lato",
+    "style": "Regular"
+   },
+   "moods": [
+    "retro",
+    "friendly"
+   ],
+   "why": "Storybook swash headline with a calm humanist sans."
+  },
+  {
+   "display": {
+    "slug": "holtwoodonesc",
+    "name": "Holtwood One SC",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "zillaslab",
+    "name": "Zilla Slab",
+    "style": "Regular"
+   },
+   "moods": [
+    "retro",
+    "bold"
+   ],
+   "why": "Wide wood-type capitals over a plain slab: the poster and its small print."
+  },
+  {
+   "display": {
+    "slug": "praise",
+    "name": "Praise",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "worksans",
+    "name": "Work Sans",
+    "style": "Regular"
+   },
+   "moods": [
+    "handmade",
+    "bold"
+   ],
+   "why": "Bold brush script for the word, a plain grotesque for the rest."
+  },
+  {
+   "display": {
+    "slug": "caacupeone",
+    "name": "Caacupe One",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "rubik",
+    "name": "Rubik",
+    "style": "Regular"
+   },
+   "moods": [
+    "bold",
+    "friendly"
+   ],
+   "why": "Condensed poster face with soft corners over a rounded grotesque."
+  },
+  {
+   "display": {
+    "slug": "roadrage",
+    "name": "Road Rage",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "robotocondensed",
+    "name": "Roboto Condensed",
+    "style": "Medium"
+   },
+   "moods": [
+    "bold",
+    "cinematic"
+   ],
+   "why": "Worn condensed capitals over a clean condensed sans: same width, opposite surface."
+  },
+  {
+   "display": {
+    "slug": "bahiana",
+    "name": "Bahiana",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "cabin",
+    "name": "Cabin",
+    "style": "Regular"
+   },
+   "moods": [
+    "handmade",
+    "playful"
+   ],
+   "why": "Tall cut-paper capitals over a humanist sans."
+  },
+  {
+   "display": {
+    "slug": "patrickhand",
+    "name": "Patrick Hand",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "nunito",
+    "name": "Nunito",
+    "style": "Regular"
+   },
+   "moods": [
+    "handmade",
+    "friendly"
+   ],
+   "why": "Neat handwriting over a rounded text face; a recipe card."
+  },
+  {
+   "display": {
+    "slug": "gloriahallelujah",
+    "name": "Gloria Hallelujah",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "quicksand",
+    "name": "Quicksand",
+    "style": "Medium"
+   },
+   "moods": [
+    "handmade",
+    "playful"
+   ],
+   "why": "Felt-pen handwriting over a light rounded geometric."
+  },
+  {
+   "display": {
+    "slug": "delicioushandrawn",
+    "name": "Delicious Handrawn",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "karla",
+    "name": "Karla",
+    "style": "Regular"
+   },
+   "moods": [
+    "handmade",
+    "friendly"
+   ],
+   "why": "Narrow marker handwriting over a quirky grotesque."
+  },
+  {
+   "display": {
+    "slug": "sedgwickavedisplay",
+    "name": "Sedgwick Ave Display",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "barlowcondensed",
+    "name": "Barlow Condensed",
+    "style": "Medium"
+   },
+   "moods": [
+    "handmade",
+    "bold"
+   ],
+   "why": "Graffiti marker over a condensed road-sign sans: the wall and the street sign."
+  },
+  {
+   "display": {
+    "slug": "pirataone",
+    "name": "Pirata One",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "alegreyasans",
+    "name": "Alegreya Sans",
+    "style": "Regular"
+   },
+   "moods": [
+    "retro",
+    "cinematic"
+   ],
+   "why": "Readable blackletter over a calligraphic humanist sans; both drawn with a pen."
+  },
+  {
+   "display": {
+    "slug": "basteleur",
+    "name": "Basteleur",
+    "style": "Bold"
+   },
+   "support": {
+    "slug": "worksans",
+    "name": "Work Sans",
+    "style": "Regular"
+   },
+   "moods": [
+    "retro",
+    "cinematic"
+   ],
+   "why": "Tarot-card serif over a plain grotesque that keeps out of its way."
+  },
+  {
+   "display": {
+    "slug": "sinistre",
+    "name": "Sinistre",
+    "style": "Bold"
+   },
+   "support": {
+    "slug": "jost",
+    "name": "Jost",
+    "style": "Regular"
+   },
+   "moods": [
+    "cinematic",
+    "elegant"
+   ],
+   "why": "Strange calligraphic display over a cool geometric: theatre poster."
+  },
+  {
+   "display": {
+    "slug": "girassol",
+    "name": "Girassol",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "raleway",
+    "name": "Raleway",
+    "style": "Regular"
+   },
+   "moods": [
+    "retro",
+    "elegant"
+   ],
+   "why": "Painted-sign capitals over an elegant geometric sans."
+  },
+  {
+   "display": {
+    "slug": "mattone",
+    "name": "Mattone",
+    "style": "Black"
+   },
+   "support": {
+    "slug": "spacegrotesk",
+    "name": "Space Grotesk",
+    "style": "Regular"
+   },
+   "moods": [
+    "bold",
+    "techy"
+   ],
+   "why": "Wide, heavy grotesque over a technical one; contrast by width and weight."
+  },
+  {
+   "display": {
+    "slug": "overusedgrotesk",
+    "name": "Overused Grotesk",
+    "style": "Black"
+   },
+   "support": {
+    "slug": "sourceserif4",
+    "name": "Source Serif 4",
+    "style": "Regular"
+   },
+   "moods": [
+    "editorial",
+    "corporate"
+   ],
+   "why": "Tight black grotesque over a text serif: headline and story."
+  },
+  {
+   "display": {
+    "slug": "goldman",
+    "name": "Goldman",
+    "style": "Bold"
+   },
+   "support": {
+    "slug": "exo2",
+    "name": "Exo 2",
+    "style": "Regular"
+   },
+   "moods": [
+    "techy",
+    "bold"
+   ],
+   "why": "Square, wide display over a technical sans that still reads small."
+  },
+  {
+   "display": {
+    "slug": "grandstander",
+    "name": "Grandstander",
+    "style": "Bold"
+   },
+   "support": {
+    "slug": "nunito",
+    "name": "Nunito",
+    "style": "Regular"
+   },
+   "moods": [
+    "playful",
+    "friendly"
+   ],
+   "why": "Bouncy rounded headline over a rounded text face."
+  },
+  {
+   "display": {
+    "slug": "librecasloncondensed",
+    "name": "Libre Caslon Condensed",
+    "style": "Regular"
+   },
+   "support": {
+    "slug": "librefranklin",
+    "name": "Libre Franklin",
+    "style": "Regular"
+   },
+   "moods": [
+    "editorial",
+    "elegant"
+   ],
+   "why": "Slim Caslon titles over an American gothic: the classic book-and-newspaper pair."
   }
  ]
 }

@@ -25,11 +25,16 @@ instance) in <build>/metrics-cache.json, seeded from the published index
 (git HEAD r2/index.json + r2/manifest.json, same measureVersion) unless
 --no-reuse: a re-run only needs the files of NEW faces in <build>/files/.
 
+--merge (after build_catalog.py --only): a family whose manifest entry is the
+published one keeps its published record as it is; only the others are built
+from today's tags and site metadata. `tagNames` keeps its order, new names go
+at the end, so the kept records' tag numbers still hold.
+
 Writes r2/index.json (compact) + <build>/index/<sha256>.json and records
 {file, sha256, bytes} as `index` in r2/manifest.json.
 
 Usage:
-    tools/build_index.py --gf-repo <checkout> --site-metadata <json> --build <dir> [--no-reuse]
+    tools/build_index.py --gf-repo <checkout> --site-metadata <json> --build <dir> [--merge] [--no-reuse]
 """
 
 import argparse
@@ -256,6 +261,19 @@ def published_metrics():
     return out
 
 
+def published_records(manifest):
+    """(tagNames, {slug: record}) of the published (git HEAD) index: the families whose entry in `manifest` is
+    still the published one."""
+    index, before = _git_show("r2/index.json"), _git_show("r2/manifest.json")
+    if not index or not before or index.get("catalogVersion") != before.get("catalogVersion") \
+            or (index.get("measureVersion"), index.get("fitVersion")) != (MEASURE_VERSION, FIT_VERSION):
+        raise SystemExit("--merge: no published index at git HEAD that matches its manifest and these rules")
+    entries = {f["slug"]: f for f in before["families"]}
+    same = {f["slug"] for f in manifest["families"] if entries.get(f["slug"]) == f}
+    print(f"merge: {len(same)} published records kept, {len(manifest['families']) - len(same)} to build")
+    return index["tagNames"], {f["slug"]: f for f in index["families"] if f["slug"] in same}
+
+
 def measure_all(build, manifest, jobs, reuse):
     cache_path = build / "metrics-cache.json"
     cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
@@ -293,6 +311,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "r2/index.json"))
     ap.add_argument("--seeds", default=str(ROOT / "pairing/seed_pairs.json"),
                     help="hand-checked pairs folded in as `pairs` ('' = none)")
+    ap.add_argument("--merge", action="store_true", help="keep the published record of every unchanged family")
     ap.add_argument("--no-reuse", action="store_true", help="measure every face (ignore the published index)")
     ap.add_argument("--jobs", type=int, default=8)
     args = ap.parse_args()
@@ -305,12 +324,16 @@ def main():
     tags = gfmeta.load_tags(pathlib.Path(args.gf_repo) / "tags/all/families.csv")
     metrics = measure_all(build, manifest, args.jobs, reuse=not args.no_reuse)
 
-    tag_names = sorted({t for fam in manifest["families"]
-                        for t in family_level_tags(tags.get(fam["name"], {}))})
+    tag_names, kept = published_records(manifest) if args.merge else ([], {})
+    tag_names = tag_names + sorted({t for fam in manifest["families"] if fam["slug"] not in kept
+                                    for t in family_level_tags(tags.get(fam["name"], {}))} - set(tag_names))
     tag_ix = {t: i for i, t in enumerate(tag_names)}
 
     families, errors = [], []
     for fam in manifest["families"]:
+        if fam["slug"] in kept:
+            families.append(kept[fam["slug"]])
+            continue
         name = fam["name"]
         s = site.get(name, {})
         rec = repo.get(name)
